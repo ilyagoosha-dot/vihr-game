@@ -92,7 +92,7 @@ html,body{margin:0;height:100%;background:#2a1a4a;overflow:hidden;font-family:"R
 
 .hb{left:4px;top:40px;width:60px!important;height:60px!important;z-index:3}.hb svg{width:30px;height:30px}
 .plq2{position:absolute;left:68px;top:14px;width:382px;height:120px;display:flex;flex-direction:column;justify-content:center;padding:6px 14px;border-width:5px;border-radius:24px}
-.plq2 .l1{font-size:30px;line-height:1.08;color:#3a1a6a}.plq2 .l2{font-size:20px;line-height:1.15;color:#6a3c16;margin-top:4px}
+.plq2 .l1{font-size:30px;line-height:1.08;color:#3a1a6a}.plq2 .l2{font-size:17px;line-height:1.12;color:#6a3c16;margin-top:4px}
 .spill{position:absolute;left:986px;top:16px;width:228px;height:94px;display:flex;align-items:center;gap:14px;padding:0 22px 0 8px;background:linear-gradient(#9a5e2c,#6a3c16);border:4px solid #f0c27a;border-radius:48px;box-shadow:0 6px 14px rgba(0,0,0,.35);color:#fff;font-weight:900;font-size:50px}
 .spill .star{font-size:82px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
 #sQuiz .dots,#sGrade .dots{left:718px;top:44px}
@@ -122,6 +122,14 @@ html,body{margin:0;height:100%;background:#2a1a4a;overflow:hidden;font-family:"R
 .rbar .gray{background:linear-gradient(#d8c8ff,#9a7ae0);box-shadow:0 6px 0 #5a3aa0}
 #sRep .rep{left:20px;top:126px;width:1240px;height:590px}
 .plq2{z-index:2}
+.kpad{position:absolute;left:596px;top:384px;width:590px;height:246px;padding:10px;display:flex;gap:10px;border-radius:28px;z-index:4}
+.kfield{width:200px;display:flex;align-items:center;justify-content:center;font-size:54px;border-radius:22px;overflow:hidden}
+.kfield.ok{background:linear-gradient(#b8ff9a,#5ad23a);border-color:#2a9a1a;color:#0f4a0a}
+.kfield.no{background:linear-gradient(#ffb8b8,#ff6a6a);border-color:#c02a2a}
+.keys{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.key{display:flex;align-items:center;justify-content:center;font-size:38px;border-radius:18px;box-shadow:0 5px 0 #caa064}
+.key.kok{background:linear-gradient(#8ef05a,#34b82a);color:#fff;border-color:#1f8a1f;box-shadow:0 5px 0 #156a12}
+.key.kdel{background:linear-gradient(#ffd8a8,#f0a050);color:#6a2a00}
 </style></head><body>
 <div id="wrap"><div id="stage">
  <div class="scr" id="sTitle"></div>
@@ -407,10 +415,16 @@ function next(){
   if(L.i>=L.qs.length){finish();return;}
   const q=L.cur=L.qs[L.i];L.lock=false;L.hinted=false;L.qt=Date.now();
   $('#qBoard').innerHTML=q.q;dots();
+  const plain=q.a.replace(/\u2009/g,'');L.kp=L.g>=2&&/^\d+$/.test(plain);L.typed='';
+  document.querySelectorAll('#sQuiz .kpad').forEach(e=>e.remove());
+  if(L.kp){$('#qAns').innerHTML='';const k=document.createElement('div');k.className='wood kpad';
+    k.innerHTML=`<div class="cream kfield" id="kF"><span>?</span></div><div class="keys">${['1','2','3','4','5','6','7','8','9','0','⌫','✓'].map(x=>`<div class="cream btn key ${x==='✓'?'kok':x==='⌫'?'kdel':''}" data-k="${x}">${x}</div>`).join('')}</div>`;
+    $('#sQuiz').appendChild(k);k.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>kpress(b.dataset.k));}
+  else{
   const long=q.opts.some(o=>o.length>5);
   $('#qAns').innerHTML=q.opts.map(o=>`<div class="cream btn ${long?'sm':''}">${o}</div>`).join('');
   $('#qAns').style.gridTemplateColumns=q.opts.length===3?'1fr 1fr 1fr':'1fr 1fr';
-  $('#qAns').querySelectorAll('.cream').forEach(b=>b.onclick=()=>answer(b));
+  $('#qAns').querySelectorAll('.cream').forEach(b=>b.onclick=()=>answer(b));}
   const dur=(16+L.g*5+(q.q.includes('class="w"')?14:0))*1000;L.dur=dur;
   const bar=$('#qBar');bar.style.transition='none';bar.style.width='100%';
   L.tm=setInterval(()=>{const k=Math.max(0,1-(Date.now()-L.qt)/dur);bar.style.transition='width .25s linear';bar.style.width=(k*100)+'%';bar.style.background=k>.5?'linear-gradient(#8ef05a,#2fae2a)':k>.2?'linear-gradient(#ffe066,#f0a020)':'linear-gradient(#ff9a8a,#e03a2a)';},250);
@@ -419,9 +433,17 @@ function next(){
 function bubble(txt,col){document.querySelectorAll('#sQuiz .bub').forEach(e=>e.remove());const d=document.createElement('div');d.className='bub';if(col)d.style.color=col;d.innerHTML=txt;$('#sQuiz').appendChild(d);return d;}
 function confetti(x,y){const C=['#ffd23a','#ff5ab0','#5ad23a','#3a9aff','#b05cf0'];for(let i=0;i<22;i++){const c=document.createElement('i');c.className='conf';c.style.left=x+'px';c.style.top=y+'px';c.style.background=C[i%5];c.style.setProperty('--dx',(Math.random()-.5)*360+'px');c.style.setProperty('--dy',(-Math.random()*240-40)+'px');$('#sQuiz').appendChild(c);setTimeout(()=>c.remove(),1200);}}
 function fly(txt,x,y){const d=document.createElement('div');d.className='fly';d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';$('#sQuiz').appendChild(d);setTimeout(()=>d.remove(),1000);}
-function answer(b){
+function kpress(k){
+  if(L.lock)return;const f=$('#kF');
+  if(k==='⌫')L.typed=L.typed.slice(0,-1);
+  else if(k==='✓'){if(!L.typed){sNo();return;}answer(f,L.typed===L.cur.a.replace(/\u2009/g,''));return;}
+  else if(L.typed.length<7)L.typed+=k;
+  sTap();f.innerHTML='<span>'+(L.typed?fn(+L.typed):'?')+'</span>';
+}
+addEventListener('keydown',e=>{if(!L||!L.kp||!$('#sQuiz').classList.contains('on'))return;if(/^[0-9]$/.test(e.key))kpress(e.key);else if(e.key==='Backspace')kpress('⌫');else if(e.key==='Enter')kpress('✓');});
+function answer(b,kok){
   if(L.lock)return;L.lock=true;clearInterval(L.tm);
-  const q=L.cur,ok=b.textContent===q.a,orig=L.i<10;
+  const q=L.cur,ok=kok!==undefined?kok:b.textContent===q.a,orig=L.i<10;
   const dt=(Date.now()-L.qt)/L.dur;
   S.solved=(S.solved||0)+1;
   if(ok){
@@ -439,7 +461,7 @@ function answer(b){
     if(L.extra<4){const nq=L.f();L.qs.push(nq);L.extra++;}
     bubble('Почти! Давай разберём 👇');
     setTimeout(()=>{const d=document.createElement('div');d.className='cream expl';
-      d.innerHTML=`<h3>Правильный ответ: ${q.a}</h3><p>${q.expl}</p><div class="green btn" id="qNext">Понятно ▶</div>`;$('#sQuiz').appendChild(d);
+      d.innerHTML=`<h3>${L.kp?'Твой ответ: '+fn(+L.typed)+'. ':''}Правильный ответ: ${q.a}</h3><p>${q.expl}</p><div class="green btn" id="qNext">Понятно ▶</div>`;$('#sQuiz').appendChild(d);
       $('#qNext').onclick=()=>{sTap();L.i++;next();};say(q.expl);},700);
   }
   dots();save();
