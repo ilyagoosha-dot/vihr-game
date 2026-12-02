@@ -42,5 +42,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: fifi-${{ github.run_number }}
-          name: Фифи: математика, сборка ${{ github.run_number }}
+          name: "Фифи — математика, сборка ${{ github.run_number }}"
           files: fifi/fifi-math.apk
