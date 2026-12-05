@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['vihr2/**', 'frog/**', 'superfrog/**', 'fifi/**', 'snail/**', 'glazen/**', '.github/workflows/build-glazen.yml', '.github/workflows/build-snail.yml', '.github/workflows/build-fifi.yml', '.github/workflows/build-superfrog.yml', '.github/workflows/build-vihr2.yml', '.github/workflows/build-frog.yml']
+    paths-ignore: ['vihr2/**', 'frog/**', 'superfrog/**', 'fifi/**', 'snail/**', 'glazen/**', 'glazen3d/**', '.github/workflows/build-glazen3d.yml', '.github/workflows/build-glazen.yml', '.github/workflows/build-snail.yml', '.github/workflows/build-fifi.yml', '.github/workflows/build-superfrog.yml', '.github/workflows/build-vihr2.yml', '.github/workflows/build-frog.yml']
   workflow_dispatch:
 
 permissions:
