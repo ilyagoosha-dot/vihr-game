@@ -12,7 +12,7 @@ const PALS := [
 const GOLD := {"body": Color("8a52e0"), "belly": Color("f8ecd8"), "in": Color("fff6a0"), "mid": Color("ffc020"), "out": Color("ff7a10"), "spike": Color("ffd84a")}
 
 static func mat(c: Color, rough: float = 0.4, emit: float = 0.0) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
+	var m = StandardMaterial3D.new()
 	m.albedo_color = c
 	m.roughness = rough
 	m.metallic_specular = 0.6
@@ -23,8 +23,8 @@ static func mat(c: Color, rough: float = 0.4, emit: float = 0.0) -> StandardMate
 	return m
 
 static func sphere(parent: Node3D, pos: Vector3, scl: Vector3, c: Color, rough: float = 0.4, emit: float = 0.0) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var sm := SphereMesh.new()
+	var mi = MeshInstance3D.new()
+	var sm = SphereMesh.new()
 	sm.radius = 1.0
 	sm.height = 2.0
 	sm.radial_segments = 20
@@ -37,9 +37,9 @@ static func sphere(parent: Node3D, pos: Vector3, scl: Vector3, c: Color, rough: 
 	return mi
 
 static func cone(parent: Node3D, a: Vector3, b: Vector3, r0: float, r1: float, c: Color) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	var l := a.distance_to(b)
+	var mi = MeshInstance3D.new()
+	var cm = CylinderMesh.new()
+	var l = a.distance_to(b)
 	cm.height = l
 	cm.bottom_radius = r0
 	cm.top_radius = r1
@@ -48,10 +48,10 @@ static func cone(parent: Node3D, a: Vector3, b: Vector3, r0: float, r1: float, c
 	mi.mesh = cm
 	mi.material_override = mat(c, 0.35)
 	parent.add_child(mi)
-	var dir := (b - a).normalized()
-	var up := Vector3.UP
-	var axis := up.cross(dir)
-	var basis := Basis()
+	var dir = (b - a).normalized()
+	var up = Vector3.UP
+	var axis = up.cross(dir)
+	var basis = Basis()
 	if axis.length() > 0.0001:
 		basis = Basis(axis.normalized(), up.angle_to(dir))
 	elif dir.y < 0:
@@ -61,9 +61,9 @@ static func cone(parent: Node3D, a: Vector3, b: Vector3, r0: float, r1: float, c
 
 static func build(pal_i: int, skin_i: int = 0) -> Node3D:
 	var P: Dictionary = GOLD if skin_i == 2 else PALS[pal_i]
-	var root := Node3D.new()
+	var root = Node3D.new()
 	root.name = "SnailModel"
-	var body := Node3D.new()
+	var body = Node3D.new()
 	body.name = "Body"
 	root.add_child(body)
 	# подошва и тело
@@ -72,7 +72,7 @@ static func build(pal_i: int, skin_i: int = 0) -> Node3D:
 	# шея и голова
 	sphere(body, Vector3(0, 0.85, -1.1), Vector3(0.42, 0.62, 0.42), P["body"], 0.35)
 	sphere(body, Vector3(0, 0.75, -1.25), Vector3(0.34, 0.5, 0.3), P["belly"], 0.5)
-	var head := Node3D.new()
+	var head = Node3D.new()
 	head.name = "Head"
 	head.position = Vector3(0, 1.5, -1.25)
 	body.add_child(head)
@@ -86,10 +86,10 @@ static func build(pal_i: int, skin_i: int = 0) -> Node3D:
 		sphere(head, Vector3(sx * 0.36, -0.1, -0.42), Vector3(0.1, 0.07, 0.05), Color("ff9aa8"), 0.6)
 	# глаза на стебельках
 	for sx in [-1.0, 1.0]:
-		var base := Vector3(sx * 0.18, 0.35, -0.05)
-		var top := Vector3(sx * 0.42, 1.25, -0.15)
+		var base = Vector3(sx * 0.18, 0.35, -0.05)
+		var top = Vector3(sx * 0.42, 1.25, -0.15)
 		cone(head, base, top, 0.09, 0.075, P["body"])
-		var eye := Node3D.new()
+		var eye = Node3D.new()
 		eye.position = top + Vector3(0, 0.2, 0)
 		head.add_child(eye)
 		sphere(eye, Vector3.ZERO, Vector3(0.34, 0.36, 0.34), Color.WHITE, 0.2)
@@ -98,19 +98,19 @@ static func build(pal_i: int, skin_i: int = 0) -> Node3D:
 		sphere(eye, Vector3(sx * -0.05, 0.08, -0.37), Vector3(0.05, 0.05, 0.03), Color.WHITE, 0.1, 0.6)
 		sphere(eye, Vector3(0, 0.25, -0.02), Vector3(0.3, 0.09, 0.28), P["body"], 0.35)
 	# панцирь-спираль
-	var shell := Node3D.new()
+	var shell = Node3D.new()
 	shell.name = "Shell"
 	shell.position = Vector3(0, 1.35, 0.45)
 	body.add_child(shell)
-	var n := 46
-	var turns := 2.5
+	var n = 46
+	var turns = 2.5
 	var pts: Array = []
 	for i in n:
-		var t := float(i) / float(n - 1)
-		var th := -PI * 0.55 + t * turns * TAU
-		var rho := 0.06 + 1.0 * pow(t, 1.15)
-		var r := 0.08 + 0.5 * pow(t, 1.05)
-		var p := Vector3(0, -sin(th) * rho, cos(th) * rho * 0.95)
+		var t = float(i) / float(n - 1)
+		var th = -PI * 0.55 + t * turns * TAU
+		var rho = 0.06 + 1.0 * pow(t, 1.15)
+		var r = 0.08 + 0.5 * pow(t, 1.05)
+		var p = Vector3(0, -sin(th) * rho, cos(th) * rho * 0.95)
 		pts.append([p, r, t])
 		var c: Color
 		if t < 0.35:
@@ -123,18 +123,18 @@ static func build(pal_i: int, skin_i: int = 0) -> Node3D:
 			c = c.darkened(0.12)
 		sphere(shell, p, Vector3(r * 1.45, r, r), c, 0.32, 0.25 if skin_i == 2 else 0.0)
 	# шипы
-	var spike_len := 1.0 if skin_i == 0 else (1.35 if skin_i == 1 else 1.55)
-	var cnt := 16 if skin_i == 0 else 24
+	var spike_len = 1.0 if skin_i == 0 else (1.35 if skin_i == 1 else 1.55)
+	var cnt = 16 if skin_i == 0 else 24
 	for k in cnt:
 		var idx: int = int(n * 0.45 + (n * 0.55 - 1) * float(k) / float(cnt))
 		var e: Array = pts[idx]
 		var p: Vector3 = e[0]
 		var r: float = e[1]
-		var outd := Vector3(0, p.y, p.z).normalized()
+		var outd = Vector3(0, p.y, p.z).normalized()
 		for sx in [-0.8, 0.0, 0.8]:
 			if sx != 0.0 and k % 2 == 1:
 				continue
-			var d := (outd + Vector3(sx, 0, 0)).normalized()
-			var b := p + Vector3(d.x * r * 1.3, d.y * r * 0.85, d.z * r * 0.85)
+			var d = (outd + Vector3(sx, 0, 0)).normalized()
+			var b = p + Vector3(d.x * r * 1.3, d.y * r * 0.85, d.z * r * 0.85)
 			cone(shell, b, b + d * (0.22 + 0.2 * e[2]) * spike_len, 0.09 * spike_len, 0.0, P["spike"])
 	return root

@@ -60,10 +60,10 @@ func _ready() -> void:
 	cam.follow(0.0)
 
 func _setup_env(t: Dictionary) -> void:
-	var env := Environment.new()
+	var env = Environment.new()
 	env.background_mode = Environment.BG_SKY
-	var sky := Sky.new()
-	var sm := ProceduralSkyMaterial.new()
+	var sky = Sky.new()
+	var sm = ProceduralSkyMaterial.new()
 	sm.sky_top_color = t["sky_top"]
 	sm.sky_horizon_color = t["sky_hor"]
 	sm.ground_horizon_color = t["sky_hor"]
@@ -77,9 +77,9 @@ func _setup_env(t: Dictionary) -> void:
 	env.fog_light_color = t["fog"]
 	env.fog_density = 0.0022
 	env.glow_enabled = true
-	var we := $WorldEnvironment as WorldEnvironment
+	var we = $WorldEnvironment as WorldEnvironment
 	we.environment = env
-	var sun := $Sun as DirectionalLight3D
+	var sun = $Sun as DirectionalLight3D
 	sun.light_color = t["sun"]
 	sun.light_energy = t["energy"]
 	sun.shadow_enabled = true
@@ -99,20 +99,20 @@ func _toggle_pause() -> void:
 func _show_pause() -> void:
 	pause_menu = Control.new()
 	pause_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
+	var bg = ColorRect.new()
 	bg.color = Color(0.02, 0.05, 0.15, 0.6)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pause_menu.add_child(bg)
-	var box := VBoxContainer.new()
+	var box = VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_CENTER)
 	box.position = Vector2(-160, -120)
 	box.custom_minimum_size = Vector2(320, 240)
 	box.add_theme_constant_override("separation", 20)
 	pause_menu.add_child(box)
-	var b1 := UIKit.big_button("▶ ДАЛЬШЕ", Color("8ef05a"), Color("2a9a22"))
+	var b1 = UIKit.big_button("▶ ДАЛЬШЕ", Color("8ef05a"), Color("2a9a22"))
 	b1.pressed.connect(_toggle_pause)
 	box.add_child(b1)
-	var b2 := UIKit.big_button("ВЫЙТИ", Color("ffb070"), Color("d8661a"))
+	var b2 = UIKit.big_button("ВЫЙТИ", Color("ffb070"), Color("d8661a"))
 	b2.pressed.connect(_quit)
 	box.add_child(b2)
 	hud.add_child(pause_menu)
@@ -128,7 +128,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		_toggle_pause()
 
 func _place() -> int:
-	var n := 1
+	var n = 1
 	for c in cars:
 		if c.s > player.s:
 			n += 1
@@ -140,7 +140,7 @@ func _physics_process(dt: float) -> void:
 	tick += 1
 	state_t += dt
 	if state == "count":
-		var n := 3 - int(state_t)
+		var n = 3 - int(state_t)
 		if n != last_beep and n > 0:
 			last_beep = n
 			Sfx.play(440.0, 0.15)
@@ -160,7 +160,7 @@ func _physics_process(dt: float) -> void:
 			else:
 				c.speed *= 0.9
 			player.lane += 0.05 if player.lane > c.lane else -0.05
-	var lap := int(floor(player.s / track.length))
+	var lap = int(floor(player.s / track.length))
 	if state == "run" and lap > player.lap and lap < LAPS:
 		player.lap = lap
 		Sfx.play(660.0, 0.15); Sfx.play(990.0, 0.2)
@@ -170,14 +170,14 @@ func _physics_process(dt: float) -> void:
 	if state == "run" and player.s >= LAPS * track.length:
 		state = "finish"; state_t = 0.0
 		player.finished = true; player.running = false
-		var pl := _place()
+		var pl = _place()
 		hud.big("ФИНИШ! %d место" % pl, Color("ffd21a") if pl == 1 else Color.WHITE)
 		Sfx.play(660.0, 0.2); Sfx.play(1320.0, 0.4)
 	if state == "finish" and state_t > 2.5:
 		_end()
 		return
 	# вращение предметов
-	var tt := Time.get_ticks_msec() / 1000.0
+	var tt = Time.get_ticks_msec() / 1000.0
 	for it in track.items:
 		if it["type"] != "rock" and not it["got"]:
 			var nd: Node3D = it["node"]

@@ -40,15 +40,15 @@ func _ready() -> void:
 	trail.gravity = Vector3(0, 1.0, 0)
 	trail.scale_amount_min = 0.25
 	trail.scale_amount_max = 0.55
-	var pm := SphereMesh.new()
+	var pm = SphereMesh.new()
 	pm.radius = 0.5; pm.height = 1.0; pm.radial_segments = 8; pm.rings = 4
-	var pmat := StandardMaterial3D.new()
+	var pmat = StandardMaterial3D.new()
 	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	pmat.vertex_color_use_as_albedo = true
 	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	pm.material = pmat
 	trail.mesh = pm
-	var grad := Gradient.new()
+	var grad = Gradient.new()
 	grad.set_color(0, Color(0.8, 0.4, 1.0, 0.9))
 	grad.set_color(1, Color(0.4, 1.0, 0.3, 0.0))
 	trail.color_ramp = grad
@@ -63,20 +63,20 @@ func turbo_press() -> void:
 
 func step(dt: float) -> void:
 	var d: Dictionary = track.sample(s)
-	var mx := max_speed
+	var mx = max_speed
 	if turbo_t > 0.0:
 		mx *= 1.4; turbo_t -= dt
 	if boost_t > 0.0:
 		mx *= 1.28; boost_t -= dt
-	var input := 0.0
+	var input = 0.0
 	if running:
 		input = Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")
 	steer = lerp(steer, input, 0.18)
 	var grip: float = GameState.up["grip"]
-	var spd_k := clampf(speed / max_speed + 0.2, 0.0, 1.0)
+	var spd_k = clampf(speed / max_speed + 0.2, 0.0, 1.0)
 	lane += steer * dt * (1.35 + 0.1 * grip) * spd_k
 	lane += float(d["curv"]) * speed * dt * 1.6 * (1.0 - 0.1 * grip) * (0.3 if air else 1.0)
-	var target := mx
+	var target = mx
 	if finished:
 		target = max_speed * 0.3
 	elif not running:
@@ -141,8 +141,8 @@ func _place() -> void:
 	var b: Basis = track.basis_at(s)
 	global_transform = Transform3D(b, track.world_pos(s, lane, alt))
 	model.rotation = Vector3(0, -steer * 0.3, steer * 0.08)
-	var t := Time.get_ticks_msec() / 1000.0
-	var k := 1.0 + sin(t * 20.0) * 0.035 * clampf(speed / max_speed, 0.0, 1.0)
+	var t = Time.get_ticks_msec() / 1000.0
+	var k = 1.0 + sin(t * 20.0) * 0.035 * clampf(speed / max_speed, 0.0, 1.0)
 	model.scale = Vector3(1.25, 1.25 * k, 1.25 / k)
 
 func _unhit(it: Dictionary) -> void:

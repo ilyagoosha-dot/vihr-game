@@ -2,7 +2,7 @@ extends Node
 ## Общие элементы интерфейса.
 
 func style(c1: Color, c2: Color, radius: int = 28) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
+	var sb = StyleBoxFlat.new()
 	sb.bg_color = c1
 	sb.set_corner_radius_all(radius)
 	sb.border_color = Color.WHITE
@@ -15,7 +15,7 @@ func style(c1: Color, c2: Color, radius: int = 28) -> StyleBoxFlat:
 	return sb
 
 func big_button(text: String, c1: Color, c2: Color, fs: int = 40, h: float = 90.0) -> Button:
-	var b := Button.new()
+	var b = Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(0, h)
@@ -32,9 +32,9 @@ func big_button(text: String, c1: Color, c2: Color, fs: int = 40, h: float = 90.
 	return b
 
 func label(text: String, size: int, col: Color = Color.WHITE, outline: Color = Color(0.25, 0.12, 0.03)) -> Label:
-	var l := Label.new()
+	var l = Label.new()
 	l.text = text
-	var ls := LabelSettings.new()
+	var ls = LabelSettings.new()
 	ls.font_size = size
 	ls.font_color = col
 	ls.outline_size = max(6, size / 5)
@@ -46,8 +46,8 @@ func label(text: String, size: int, col: Color = Color.WHITE, outline: Color = C
 	return l
 
 func wood_panel(text: String, size: int) -> PanelContainer:
-	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
+	var p = PanelContainer.new()
+	var sb = StyleBoxFlat.new()
 	sb.bg_color = Color("c8863f")
 	sb.set_corner_radius_all(16)
 	sb.border_color = Color("5a3010")
@@ -55,13 +55,13 @@ func wood_panel(text: String, size: int) -> PanelContainer:
 	sb.content_margin_left = 30; sb.content_margin_right = 30; sb.content_margin_top = 6; sb.content_margin_bottom = 6
 	sb.shadow_color = Color(0, 0, 0, 0.35); sb.shadow_size = 6; sb.shadow_offset = Vector2(0, 5)
 	p.add_theme_stylebox_override("panel", sb)
-	var l := label(text, size, Color.WHITE, Color("4a2408"))
+	var l = label(text, size, Color.WHITE, Color("4a2408"))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(l)
 	return p
 
 func dark_panel() -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
+	var sb = StyleBoxFlat.new()
 	sb.bg_color = Color(0.1, 0.09, 0.2, 0.82)
 	sb.set_corner_radius_all(22)
 	sb.border_color = Color(1, 1, 1, 0.3)

@@ -19,11 +19,11 @@ func _ready() -> void:
 	add_child(model)
 
 func step(dt: float, player_s: float, max_speed: float, running: bool, laps: int, tick: int) -> void:
-	var tg := skill * max_speed
+	var tg = skill * max_speed
 	if fin_time > 0:
 		tg *= 0.4
 	elif running:
-		var d := s - player_s
+		var d = s - player_s
 		if d > 45.0:
 			tg *= 0.9
 		elif d < -60.0:
@@ -39,6 +39,6 @@ func step(dt: float, player_s: float, max_speed: float, running: bool, laps: int
 		fin_time = tick
 	var b: Basis = track.basis_at(s)
 	global_transform = Transform3D(b, track.world_pos(s, lane, track.ramp_height(s)))
-	var t := Time.get_ticks_msec() / 1000.0 + id
-	var k := 1.0 + sin(t * 20.0) * 0.035
+	var t = Time.get_ticks_msec() / 1000.0 + id
+	var k = 1.0 + sin(t * 20.0) * 0.035
 	model.scale = Vector3(1.0, k, 1.0 / k)

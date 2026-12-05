@@ -40,7 +40,7 @@ func _ready() -> void:
 	load_game()
 
 func _setup_input() -> void:
-	var map := {
+	var map = {
 		"steer_left": [KEY_LEFT, KEY_A],
 		"steer_right": [KEY_RIGHT, KEY_D],
 		"turbo": [KEY_SPACE, KEY_UP, KEY_W],
@@ -50,7 +50,7 @@ func _setup_input() -> void:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
 		for k in map[action]:
-			var ev := InputEventKey.new()
+			var ev = InputEventKey.new()
 			ev.physical_keycode = k
 			InputMap.action_add_event(action, ev)
 
@@ -82,7 +82,7 @@ func _finish_cup() -> void:
 	var ord: Array = [0, 1, 2, 3, 4, 5]
 	ord.sort_custom(func(a, b): return cup_points[a] > cup_points[b])
 	var pl: int = ord.find(0) + 1
-	var bonus := 0
+	var bonus = 0
 	if pl <= 3:
 		if cups[cup] == 0 or pl < cups[cup]:
 			cups[cup] = pl
@@ -118,7 +118,7 @@ func buy_skin(i: int) -> bool:
 	return true
 
 func save_game() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		return
 	f.store_string(JSON.stringify({"coins": coins, "up": up, "cups": cups, "open": open_cups, "skin": skin, "owned": owned}))
@@ -126,7 +126,7 @@ func save_game() -> void:
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var f = FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if f == null:
 		return
 	var d = JSON.parse_string(f.get_as_text())
