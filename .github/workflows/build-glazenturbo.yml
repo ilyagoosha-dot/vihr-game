@@ -1,0 +1,75 @@
+name: Build GlazenTurbo (Godot)
+
+on:
+  push:
+    branches: [main]
+    paths: ['GlazenTurbo/**', '.github/workflows/build-glazenturbo.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    env:
+      GODOT_VERSION: "4.3"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Godot templates, SDK and keystore
+        run: |
+          set -x
+          mkdir -p ~/.local/share/godot/export_templates ~/.config/godot
+          if [ -d /root/.local/share/godot/export_templates ] && [ "$HOME" != "/root" ]; then cp -r /root/.local/share/godot/export_templates/* ~/.local/share/godot/export_templates/ || true; fi
+          ls ~/.local/share/godot/export_templates || true
+          SDK=$(ls -d /usr/lib/android-sdk /opt/android-sdk /root/android-sdk 2>/dev/null | head -1)
+          echo "SDK=$SDK"
+          JAVA=$(dirname $(dirname $(readlink -f $(which java))))
+          echo "JAVA=$JAVA"
+          KS=/root/debug.keystore
+          if [ ! -f "$KS" ]; then KS=$HOME/debug.keystore; keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore $KS -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999; fi
+          echo "KS=$KS"
+          for f in editor_settings-4.tres editor_settings-4.3.tres; do
+          cat > ~/.config/godot/$f <<EOT
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$SDK"
+          export/android/java_sdk_path = "$JAVA"
+          export/android/debug_keystore = "$KS"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOT
+          sed -i 's/^ *//' ~/.config/godot/$f
+          done
+          cat ~/.config/godot/editor_settings-4.3.tres
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$KS" >> $GITHUB_ENV
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> $GITHUB_ENV
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> $GITHUB_ENV
+
+      - name: Import project
+        working-directory: GlazenTurbo
+        run: godot --headless --import 2>&1 | tail -60 || true
+
+      - name: Export APK
+        working-directory: GlazenTurbo
+        run: |
+          mkdir -p build
+          godot --headless --export-debug "Android" build/glazen-turbo.apk 2>&1 | tail -80
+          ls -la build
+          test -f build/glazen-turbo.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glazen-turbo-apk
+          path: GlazenTurbo/build/glazen-turbo.apk
+
+      - name: Publish release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: gt-${{ github.run_number }}
+          name: "Глазень Турбо (Godot), сборка ${{ github.run_number }}"
+          files: GlazenTurbo/build/glazen-turbo.apk
