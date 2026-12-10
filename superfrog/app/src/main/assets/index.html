@@ -245,10 +245,10 @@ function save(){try{localStorage.setItem('superfrog',JSON.stringify(SAVE));}catc
 function initAmb(){amb=[];for(let i=0;i<40;i++)amb.push({x:Math.random()*W,y:Math.random()*H,z:.4+Math.random()*1.2,ph:Math.random()*6});}
 initAmb();
 
-function startGame(){lives=3;score=0;ringsTot=0;goMap(1);beep(440,.1,'triangle',.05,400);}
+function startGame(){lives=3;score=0;ringsTot=0;goMap(Math.max(1,Math.min(NL,SAVE.best||1)));beep(440,.1,'triangle',.05,400);}
 function goMap(n){level=n;L=buildLevel(n);state='map';stateT=0;paused=false;prepWorld(TI());}
 function beginLevel(){
-  const n=level;
+  const n=level;lives=3;
   p.x=60;p.y=290-p.h;p.vx=p.vy=0;p.inv=60;p.ground=false;p.ride=null;p.face=1;p.buf=0;p.dash=0;p.dcd=0;
   L.respawn={x:60,y:290-p.h};
   cam=0;banner=130;bossBanner=0;ringsGot=0;starsGot=0;state='play';stateT=0;parts=[];trail=[];dashFx=[];shake=0;flash=0;initAmb();
@@ -1172,7 +1172,7 @@ const MODS=[
  {lab:'СКОЛЬЗКИЙ ЛЁД',g:1,jp:1,sp:1.1,fr:.14,wind:0},
  {lab:'ФИНАЛ',g:1,jp:1,sp:1,fr:1,wind:0}
 ];
-let idleT=0,storyI=0;
+let idleT=0,storyI=0,runPh=0;
 const STORY=[[16,'Болото Лилий. Тишина и покой…'],[9,'Король Пустоты украл Золотую Лилию!'],[7,'Острова падают в облака…'],[12,'Пора спасать мир!']];
 function frogFrame(){
   if(state==='bonus')return 12;
@@ -1182,8 +1182,24 @@ function frogFrame(){
   if(p.dash>0)return 14;
   if(hurtFl>.35)return 9;
   if(!p.ground){idleT=0;return p.vy<-2.5?12:(p.vy>2.5?15:1);}
-  if(Math.abs(p.vx)>.6){idleT=0;return Math.floor(t/7)%2?3:2;}
+  if(Math.abs(p.vx)>.6){idleT=0;const st=Math.floor(runPh);runPh+=Math.min(.12,Math.abs(p.vx)*.0175);if(Math.floor(runPh)!==st&&state==='play'){for(let i=0;i<3;i++)parts.push({x:p.x+p.w/2-p.face*8,y:p.y+p.h-2,vx:-p.face*(.6+Math.random()*1.4),vy:-Math.random()*1.6,l:14+Math.random()*8,c:'rgba(255,255,255,.75)'});}return 2;}
   idleT++;return idleT>600?13:(idleT>260?5:0);
+}
+let RUNP=null;
+function runReady(){
+  if(RUNP)return true;if(!ATL.complete||!ATL.naturalWidth)return false;
+  const f=AM[2],w=f[2],h=f[3];
+  const mk=fn=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(ATL,f[0],f[1],w,h,0,0,w,h);
+    const m=document.createElement('canvas');m.width=w;m.height=h;const mx=m.getContext('2d');fn(mx,w,h);
+    x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);return c;};
+  const legMask=(x0,x1)=>(x,w,h)=>{const g=x.createLinearGradient(0,h*.58,0,h*.68);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(w*x0,0,w*(x1-x0),h);};
+  RUNP={
+    up:mk((x,w,h)=>{const g=x.createLinearGradient(0,h*.64,0,h*.74);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+      x.fillStyle='#000';x.beginPath();x.ellipse(w*.49,h*.69,w*.17,h*.09,0,0,7);x.fill();}),
+    back:mk(legMask(0,.5)),front:mk(legMask(.5,1)),
+    piv:{b:[.40,.70],f:[.58,.72]}
+  };
+  return true;
 }
 function _dpBody(cx,cy,face,air,vy,sway,dashing,big){
   const f=AM[frogFrame()],S=(big||1)*FR_K,w=f[2]*S,h=f[3]*S;
@@ -1192,6 +1208,17 @@ function _dpBody(cx,cy,face,air,vy,sway,dashing,big){
   if(dashing){ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(0,-h/2,4,0,-h/2,h*.8);g.addColorStop(0,'rgba(200,255,140,.75)');g.addColorStop(1,'rgba(200,255,140,0)');ctx.fillStyle=g;ctx.fillRect(-h,-h*1.4,h*2,h*2);ctx.globalCompositeOperation='source-over';}
   ctx.scale(face,1);
   if(air&&state==='play'){ctx.rotate(Math.max(-.2,Math.min(.2,vy*.02)));}
+  else if(!air&&state==='play'&&Math.abs(p.vx)>.6&&!dashing&&runReady()){
+    // бег: ноги работают по очереди, тело подпрыгивает на каждом шаге и наклонено вперёд
+    const k=Math.min(1,Math.abs(p.vx)/3.8),ph=runPh*Math.PI,sw=Math.sin(ph),up=Math.abs(Math.cos(ph));
+    ctx.translate(0,-(up*6*k+1)*(big||1));ctx.rotate(.08*k);
+    const R=RUNP,P=R.piv;
+    const leg=(c,q,an)=>{ctx.save();ctx.translate(-w/2+q[0]*w,-h+q[1]*h);ctx.rotate(an);ctx.drawImage(c,-q[0]*w,-q[1]*h,w,h);ctx.restore();};
+    leg(R.back,P.b,(-.3-.65*sw)*k);
+    leg(R.front,P.f,(.3+.65*sw)*k);
+    ctx.drawImage(R.up,-w/2,-h,w,h);
+    ctx.restore();return;
+  }
   else if(!air){const b=1+Math.sin(t*.09)*.02;ctx.scale(1/b,b);}
   ctx.drawImage(ATL,f[0],f[1],f[2],f[3],-w/2,-h,w,h);
   ctx.restore();
@@ -1199,7 +1226,8 @@ function _dpBody(cx,cy,face,air,vy,sway,dashing,big){
 function advance(){
   if(state==='title'&&stateT>25){if(!SAVE.seen){state='story';storyI=0;stateT=0;beep(520,.1,'triangle',.05,200);}else startGame();}
   else if(state==='story'&&stateT>12){if(storyI<STORY.length-1){storyI++;stateT=0;beep(600+storyI*80,.08,'triangle',.04,200);}else{SAVE.seen=1;save();startGame();}}
-  else if((state==='gameover'||state==='win')&&stateT>25)startGame();
+  else if(state==='gameover'&&stateT>25){goMap(level);beginLevel();}
+  else if(state==='win'&&stateT>25)startGame();
   else if(state==='map'&&stateT>18)beginLevel();
   else if(state==='clear'&&stateT>60)afterClear();
   else if(state==='bonus'&&B.done&&stateT>60)goMap(level+1);
@@ -1580,7 +1608,7 @@ function draw(){
     ctx.fillStyle='rgba(20,0,20,.85)';ctx.fillRect(0,0,W,H);
     drawPlayer(W/2,150,1,false,0,0,false,1.5);
     
-    txt(String(level)+' / '+NL,W/2,206,30,'#fff');
+    txt('ЖИЗНИ КОНЧИЛИСЬ',W/2,206,30,'#fff');txt('Уровень '+level+' начнётся сначала',W/2,238,17,'#ffe9a0');
     if(stateT>25){glassBtn(W/2,274,26,'#ffe680','#f09000');playIcon(W/2+2,274,10*(1+Math.sin(t*.12)*.06),'#fff');}
   }
   if(state==='win'){
