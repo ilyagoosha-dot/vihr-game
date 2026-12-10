@@ -46,6 +46,7 @@ jobs:
           else
             echo "::warning::Секреты подписи не заданы, релизный APK для RuStore не собран"
             "$BT/aapt2" dump badging app/build/outputs/apk/release/app-release-unsigned.apk
+            cp app/build/outputs/apk/release/app-release-unsigned.apk super-frog-release-unsigned.apk
           fi
 
       - uses: actions/upload-artifact@v4
