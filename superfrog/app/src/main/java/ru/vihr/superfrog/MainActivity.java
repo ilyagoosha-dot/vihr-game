@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setAllowFileAccess(true);
+        s.setAllowFileAccess(false);
         s.setBuiltInZoomControls(false);
         s.setSupportZoom(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
@@ -60,7 +60,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        if (web != null) web.onPause();
+        if (web != null) {
+            web.evaluateJavascript("window.appHide&&appHide()", null);
+            web.onPause();
+        }
     }
 
     @Override
@@ -68,6 +71,18 @@ public class MainActivity extends Activity {
         super.onResume();
         if (web != null) web.onResume();
         hideBars();
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (web == null) {
+            super.onBackPressed();
+            return;
+        }
+        web.evaluateJavascript("window.appBack?appBack():false", handled -> {
+            if (!"true".equals(handled)) finish();
+        });
     }
 
     @Override

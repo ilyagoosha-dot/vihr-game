@@ -8,16 +8,28 @@ android {
 
     defaultConfig {
         applicationId 'ru.vihr.superfrog'
-        minSdk 24
+        minSdk 26
         targetSdk 34
-        versionCode 1
+        versionCode 10
         versionName '1.0'
     }
 
+    // Ключ подписи живёт только в секретах GitHub, в репозитории его нет
+    def ks = System.getenv('KEYSTORE_FILE')
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'superfrog'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            if (ks) signingConfig signingConfigs.release
         }
     }
     compileOptions {

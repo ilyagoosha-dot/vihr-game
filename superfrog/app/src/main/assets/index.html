@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Super Frog</title>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@800;900&display=swap" rel="stylesheet">
 <style>
   html,body{margin:0;height:100%;background:#0b1a3a;overflow:hidden;
     font-family:"Rubik",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
@@ -57,7 +56,6 @@ function resize(){
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,150));
 if(window.ResizeObserver)new ResizeObserver(resize).observe(document.getElementById('stage'));
 resize();
-try{document.fonts.load('900 20px "Rubik"');}catch(e){}
 
 /* ---------- звук ---------- */
 let ac=null;
@@ -115,7 +113,16 @@ addEventListener('keyup',e=>{
   else if(c==='ArrowUp'||c==='KeyW'||c==='Space')keys.j=0;
   else if(c==='ShiftLeft'||c==='KeyK'||c==='KeyX'||c==='ArrowDown')keys.a=0;
 });
-addEventListener('blur',()=>{keys.l=keys.r=keys.j=keys.a=0;if(state==='play')paused=true;});
+function appHide(){keys.l=keys.r=keys.j=keys.a=0;if(state==='play'||state==='dead')paused=true;if(ac)ac.suspend();}
+addEventListener('blur',appHide);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)appHide();});
+/* кнопка «Назад» на Android: false = можно выйти из игры */
+window.appHide=appHide;
+window.appBack=function(){
+  if(state==='title')return false;
+  if((state==='play'||state==='dead')&&!paused){togglePause();return true;}
+  paused=false;state='title';stateT=0;return true;
+};
 
 /* ---------- миры ---------- */
 // sky[3], glow, mtn[2], hz, isl[2], gr[hi,base,dark], rk[top,bot,line], tr{t,a,b,k}, tw{s,body,roof,win}, wt, fl[2], amb, lc, night
