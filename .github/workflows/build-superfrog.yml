@@ -57,5 +57,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: sf-${{ github.run_number }}
-          name: Super Frog, сборка ${{ github.run_number }}
+          name: Супер Фрог, сборка ${{ github.run_number }}
           files: superfrog/super-frog-*.apk
