@@ -1380,7 +1380,7 @@ function frogFrame(){
   if(state==='dead')return 7;
   if(p.dash>0)return 14;
   if(hurtFl>.35)return 9;
-  if(!p.ground){idleT=0;return p.vy<-2.5?12:(p.vy>2.5?15:1);}
+  if(!p.ground){idleT=0;return p.vy<-2.5?12:1;/* кадр 15 с лишней ногой не используем */}
   if(Math.abs(p.vx)>.6){idleT=0;const st=Math.floor(runPh);runPh+=Math.min(.12,Math.abs(p.vx)*.0175);if(Math.floor(runPh)!==st&&state==='play'){for(let i=0;i<3;i++)parts.push({x:p.x+p.w/2-p.face*8,y:p.y+p.h-2,vx:-p.face*(.6+Math.random()*1.4),vy:-Math.random()*1.6,l:14+Math.random()*8,c:'rgba(255,255,255,.75)'});}return 2;}
   idleT++;return idleT>600?13:(idleT>260?5:0);
 }
